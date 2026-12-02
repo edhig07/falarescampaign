@@ -218,7 +218,7 @@ const WORKER_URL = "https://falarescampaign.eddiencorner.workers.dev/";
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_SEASON = 12;
 const DAYS_PER_SEASON = DAYS_PER_WEEK * WEEKS_PER_SEASON; // 84
-const SEASONS = ['Winter','Spring', 'Summer', 'Autumn'];
+const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
 const DAYS_PER_YEAR = DAYS_PER_SEASON * SEASONS.length; // 336
 
 // Inverse of the Absolute Day formula: given a raw day count, recover
@@ -283,7 +283,7 @@ function render(){
 
   // season bands, drawn in aligned 84-day blocks across the visible range
   let blockStart = Math.floor(minX / DAYS_PER_SEASON) * DAYS_PER_SEASON;
-  const seasonColorVar = ['--winter-glow','--spring-glow', '--summer-glow', '--autumn-glow'];
+  const seasonColorVar = ['--winter-glow', '--spring-glow', '--summer-glow', '--autumn-glow'];
   while (blockStart < maxX) {
     const blockEnd = blockStart + DAYS_PER_SEASON;
     const { year, seasonIndex: sIdx } = dayToDate(blockStart);
