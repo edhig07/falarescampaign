@@ -123,14 +123,14 @@
     margin-top:2px; opacity:0.72; color:var(--ink-dim);
   }
 
-  .event.spring.major .marker{ background:var(--spring); box-shadow:0 0 0 4px var(--spring-glow); }
-  .event.summer.major .marker{ background:var(--summer); box-shadow:0 0 0 4px var(--summer-glow); }
-  .event.autumn.major .marker{ background:var(--autumn); box-shadow:0 0 0 4px var(--autumn-glow); }
-  .event.winter.major .marker{ background:var(--winter); box-shadow:0 0 0 4px var(--winter-glow); }
-  .event.spring .marker{ background:transparent; border:2px solid var(--spring); box-shadow:0 0 0 4px var(--spring-glow); }
-  .event.summer .marker{ background:transparent; border:2px solid var(--summer); box-shadow:0 0 0 4px var(--summer-glow); }
-  .event.autumn .marker{ background:transparent; border:2px solid var(--autumn); box-shadow:0 0 0 4px var(--autumn-glow); }
-  .event.winter .marker{ background:transparent; border:2px solid var(--winter); box-shadow:0 0 0 4px var(--winter-glow); }
+  .event.spring .marker{ background:var(--spring); box-shadow:0 0 0 4px var(--spring-glow); }
+  .event.summer .marker{ background:var(--summer); box-shadow:0 0 0 4px var(--summer-glow); }
+  .event.autumn .marker{ background:var(--autumn); box-shadow:0 0 0 4px var(--autumn-glow); }
+  .event.winter .marker{ background:var(--winter); box-shadow:0 0 0 4px var(--winter-glow); }
+  .event.spring.major .marker{ background:transparent; border:2px solid var(--spring); box-shadow:0 0 0 4px var(--spring-glow); }
+  .event.summer.major .marker{ background:transparent; border:2px solid var(--summer); box-shadow:0 0 0 4px var(--summer-glow); }
+  .event.autumn.major .marker{ background:transparent; border:2px solid var(--autumn); box-shadow:0 0 0 4px var(--autumn-glow); }
+  .event.winter.major .marker{ background:transparent; border:2px solid var(--winter); box-shadow:0 0 0 4px var(--winter-glow); }
 
   .today-line{
     position:absolute; top:0; bottom:0; width:2px; background:var(--brass);
@@ -209,17 +209,29 @@
 // ============================================================
 // Point this at your deployed Cloudflare Worker URL, e.g.:
 // const WORKER_URL = "https://campaign-timeline.yourname.workers.dev";
-// Leave as null to always use the fallback data below.
+// Leave as null and the timeline will stay empty (no data source).
 // ============================================================
-const WORKER_URL = "https://falarescampaign.eddiencorner.workers.dev/";
+const WORKER_URL ="https://falarescampaign.eddiencorner.workers.dev/";
 
 // Calendar constants, matching the Notion Absolute Day formula:
-// Week 1, Day 1, Spring, Year 1 TAF = Absolute Day 0.
+// Week 1, Day 1, Winter, Year 1 TAF = Absolute Day 0.
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_SEASON = 12;
 const DAYS_PER_SEASON = DAYS_PER_WEEK * WEEKS_PER_SEASON; // 84
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
 const DAYS_PER_YEAR = DAYS_PER_SEASON * SEASONS.length; // 336
+
+const track = document.getElementById('track');
+const stage = document.getElementById('stage');
+const statusbar = document.getElementById('statusbar');
+let pxPerDay = 9;
+const MIN_ZOOM = 0.4, MAX_ZOOM = 6;
+let zoom = 1;
+let events = [];
+let minX, maxX, xs;
+
+function seasonIndex(name){ return SEASONS.indexOf(name); }
+function seasonClass(name){ return (name || 'spring').toLowerCase(); }
 
 // Inverse of the Absolute Day formula: given a raw day count, recover
 // {year, seasonIndex, week, day}.
@@ -236,6 +248,7 @@ function dayToDate(absDay){
 
 function computeBounds(){
   xs = events.map(e => e.absDay);
+  if (xs.length === 0) { minX = 0; maxX = DAYS_PER_SEASON; return; }
   const pad = DAYS_PER_WEEK * 3;
   minX = Math.min(...xs) - pad;
   maxX = Math.max(...xs) + pad + 20;
@@ -249,7 +262,7 @@ function setStatus(kind, text){
 
 async function loadEvents(){
   if (!WORKER_URL){
-    setStatus('ok', 'showing bundled data \u2014 set WORKER_URL for live sync');
+    setStatus('error', 'no data source \u2014 set WORKER_URL for live sync');
     return;
   }
   setStatus('loading', 'syncing with Notion\u2026');
@@ -265,11 +278,8 @@ async function loadEvents(){
     render();
     setStatus('ok', 'synced \u00b7 ' + events.length + ' events \u00b7 ' + new Date().toLocaleTimeString());
   } catch (err) {
-    console.error('Live fetch failed, using fallback data:', err);
-    events = fallbackEvents;
-    computeBounds();
-    render();
-    setStatus('error', 'live sync failed \u2014 showing bundled data');
+    console.error('Live sync failed:', err);
+    setStatus('error', events.length ? 'live sync failed \u2014 showing last loaded data' : 'live sync failed');
   }
 }
 
