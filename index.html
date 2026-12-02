@@ -183,10 +183,10 @@
       <p>A day-by-day record of the party's adventures</p>
     </div>
     <div class="legend">
+      <span class="swatch"><span class="dot" style="background:var(--winter)"></span> Winter</span>
       <span class="swatch"><span class="dot" style="background:var(--spring)"></span> Spring</span>
       <span class="swatch"><span class="dot" style="background:var(--summer)"></span> Summer</span>
       <span class="swatch"><span class="dot" style="background:var(--autumn)"></span> Autumn</span>
-      <span class="swatch"><span class="dot" style="background:var(--winter)"></span> Winter</span>
       <span class="swatch"><span class="diamond"></span> Major Event</span>
     </div>
     <div class="controls">
@@ -218,38 +218,8 @@ const WORKER_URL = "https://falarescampaign.eddiencorner.workers.dev/";
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_SEASON = 12;
 const DAYS_PER_SEASON = DAYS_PER_WEEK * WEEKS_PER_SEASON; // 84
-const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+const SEASONS = ['Winter','Spring', 'Summer', 'Autumn'];
 const DAYS_PER_YEAR = DAYS_PER_SEASON * SEASONS.length; // 336
-
-// Fallback / sample data, used if WORKER_URL is unset or the live fetch fails.
-const fallbackEvents = [
-  {name:"Summer Solstice Festival in Orespera", age:"TAF", year:344, season:"Summer", week:1, day:1, absDay:115332, major:false},
-  {name:"Party arrives in Milaam", age:"TAF", year:344, season:"Summer", week:5, day:6, absDay:115365, major:false},
-  {name:"The Heist", age:"TAF", year:344, season:"Summer", week:8, day:4, absDay:115384, major:false},
-  {name:"Journey into the Hells", age:"TAF", year:344, season:"Summer", week:9, day:4, absDay:115391, major:false},
-  {name:"Vay Dorian expelling ritual", age:"TAF", year:344, season:"Summer", week:10, day:6, absDay:115400, major:false},
-  {name:"Crystal Academy Tricentennial Festival", age:"TAF", year:344, season:"Summer", week:12, day:5, absDay:115413, major:false},
-  {name:"Party joins Dawn's Light", age:"TAF", year:344, season:"Autumn", week:1, day:7, absDay:115422, major:false},
-  {name:"Arrive at Falarian Science Station 987", age:"TAF", year:344, season:"Autumn", week:2, day:3, absDay:115425, major:false},
-  {name:"Learn the identity of all the patrons", age:"TAF", year:344, season:"Autumn", week:2, day:5, absDay:115427, major:false},
-  {name:"Kairon becomes a Paladin", age:"TAF", year:344, season:"Autumn", week:3, day:1, absDay:115430, major:false},
-  {name:"Gaeloria simulation episode", age:"TAF", year:344, season:"Autumn", week:3, day:2, absDay:115431, major:false},
-  {name:"Mezebeth Fight", age:"TAF", year:344, season:"Autumn", week:3, day:4, absDay:115433, major:false},
-  {name:"Opal joins the party", age:"TAF", year:344, season:"Autumn", week:5, day:2, absDay:115445, major:false},
-  {name:"Escape the Illithid Colony with Mezebeth", age:"TAF", year:344, season:"Autumn", week:10, day:5, absDay:115483, major:false},
-];
-
-const track = document.getElementById('track');
-const stage = document.getElementById('stage');
-const statusbar = document.getElementById('statusbar');
-let pxPerDay = 9;
-const MIN_ZOOM = 0.4, MAX_ZOOM = 6;
-let zoom = 1;
-let events = fallbackEvents;
-let minX, maxX, xs;
-
-function seasonIndex(name){ return SEASONS.indexOf(name); }
-function seasonClass(name){ return (name || 'spring').toLowerCase(); }
 
 // Inverse of the Absolute Day formula: given a raw day count, recover
 // {year, seasonIndex, week, day}.
@@ -313,7 +283,7 @@ function render(){
 
   // season bands, drawn in aligned 84-day blocks across the visible range
   let blockStart = Math.floor(minX / DAYS_PER_SEASON) * DAYS_PER_SEASON;
-  const seasonColorVar = ['--spring-glow', '--summer-glow', '--autumn-glow', '--winter-glow'];
+  const seasonColorVar = ['--winter-glow','--spring-glow', '--summer-glow', '--autumn-glow'];
   while (blockStart < maxX) {
     const blockEnd = blockStart + DAYS_PER_SEASON;
     const { year, seasonIndex: sIdx } = dayToDate(blockStart);
